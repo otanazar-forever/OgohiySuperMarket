@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ogohiy Supermarket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ========== LOGIN ========== -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-bg-circles">
+            <div class="lbc lbc1"></div>
+            <div class="lbc lbc2"></div>
+            <div class="lbc lbc3"></div>
+        </div>
+        <div class="login-card">
+            <div class="login-logo"><i class="fas fa-shopping-basket"></i></div>
+            <h2>Ogohiy Supermarket</h2>
+            <p class="login-desc">Xarid qilish uchun tizimga kiring</p>
+            <div class="login-field">
+                <i class="fas fa-user"></i>
+                <input type="text" id="loginUser" placeholder="Login">
+            </div>
+            <div class="login-field">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="loginPass" placeholder="Parol">
+            </div>
+            <p id="loginErr" class="login-err"></p>
+            <button id="loginBtn" class="login-btn"><i class="fas fa-sign-in-alt"></i> Kirish</button>
+            <p class="login-hint">Yangi foydalanuvchi? Istalgan login/parol bilan kiring</p>
+        </div>
+    </div>
+
+    <!-- ========== TOAST ========== -->
+    <div id="toastBox" class="toast-box"></div>
+
+    <!-- ========== CONFIRM ========== -->
+    <div id="confirmOverlay" class="confirm-overlay">
+        <div class="confirm-box">
+            <div class="confirm-icon" id="confirmIcon"><i class="fas fa-question-circle"></i></div>
+            <h3 id="confirmTitle">Tasdiqlash</h3>
+            <p id="confirmMsg">Davom etishni xohlaysizmi?</p>
+            <div class="confirm-btns">
+                <button id="confirmNo" class="confirm-no">Bekor qilish</button>
+                <button id="confirmYes" class="confirm-yes">Ha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================
+     FOYDALANUVCHI INTERFEYSI
+===================================================== -->
+    <div id="userApp" class="user-app" style="display:none">
+
+        <header class="header">
+            <div class="header-inner">
+                <button class="burger" id="burgerBtn"><i class="fas fa-bars"></i></button>
+                <div class="logo" id="logoBtn">
+                    <div class="logo-icon"><i class="fas fa-shopping-basket"></i></div>
+                    <div class="logo-text">
+                        <span class="logo-main">Ogohiy</span>
+                        <span class="logo-sub">Supermarket</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info-wrap">
+                        <span id="headerUsername"></span>
+                        <button class="profile-btn" id="profileBtn" title="Profil"><i
+                                class="fas fa-user-circle"></i></button>
+                        <button class="logout-btn" id="logoutBtn" title="Chiqish"><i
+                                class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                    <button class="wish-btn" id="wishBtn"><i class="fas fa-heart"></i><span
+                            id="wishCount">0</span></button>
+                    <button class="cart-btn" id="cartBtn"><i class="fas fa-shopping-cart"></i><span
+                            id="cartCount">0</span></button>
+                </div>
+            </div>
+            <nav class="nav">
+                <div class="nav-inner">
+                    <button class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>Bosh
+                            sahifa</span></button>
+                    <button class="nav-item" data-page="products"><i
+                            class="fas fa-box"></i><span>Mahsulotlar</span></button>
+                    <button class="nav-item" data-page="discounts"><i
+                            class="fas fa-percent"></i><span>Chegirmalar</span></button>
+                    <button class="nav-item" data-page="about"><i class="fas fa-info-circle"></i><span>Biz
+                            haqimizda</span></button>
+                    <button class="nav-item" data-page="contact"><i
+                            class="fas fa-phone"></i><span>Bog'lanish</span></button>
+                </div>
+            </nav>
+        </header>
+
+        <div class="mob-sidebar" id="mobSidebar">
+            <div class="mob-sidebar-head">
+                <h3><i class="fas fa-th-large"></i> Kategoriyalar</h3>
+                <button id="closeSidebar"><i class="fas fa-times"></i></button>
+            </div>
+            <ul id="mobCatList"></ul>
+        </div>
+        <div class="mob-overlay" id="mobOverlay"></div>
+
+        <!-- SAVATCHA -->
+        <div class="side-panel-overlay" id="cartOverlay"></div>
+        <div class="side-panel" id="cartPanel">
+            <div class="side-panel-head">
+                <h3><i class="fas fa-shopping-cart"></i> Savatcha</h3><button id="closeCart"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="side-panel-body" id="cartBody"></div>
+            <div class="side-panel-foot">
+                <div class="cart-total-row"><span>Jami:</span><span id="cartTotal" class="cart-total-val">0 so'm</span>
+                </div>
+                <button class="checkout-btn" id="checkoutBtn"><i class="fas fa-credit-card"></i> Buyurtma
+                    berish</button>
+                <button class="clear-panel-btn" id="clearCartBtn"><i class="fas fa-trash"></i> Savatchani
+                    tozalash</button>
+            </div>
+        </div>
+
+        <!-- SEVIMLILAR -->
+        <div class="side-panel-overlay" id="wishOverlay"></div>
+        <div class="side-panel wish-panel" id="wishPanel">
+            <div class="side-panel-head wish-head">
+                <h3><i class="fas fa-heart"></i> Sevimlilar</h3><button id="closeWish"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="side-panel-body" id="wishBody"></div>
+            <div class="side-panel-foot">
+                <button class="clear-panel-btn" id="clearWishBtn"><i class="fas fa-trash"></i> Barchasini
+                    o'chirish</button>
+            </div>
+        </div>
+
+        <!-- PROFIL -->
+        <div class="modal-overlay" id="profileOverlay"></div>
+        <div class="profile-modal" id="profileModal">
+            <div class="profile-modal-head">
+                <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+                <div class="profile-head-info">
+                    <h3 id="profileName">Foydalanuvchi</h3>
+                    <p id="profileLogin" class="profile-login-txt">@login</p>
+                </div>
+                <button class="close-modal-btn" id="closeProfile"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="profile-tabs">
+                <button class="ptab active" data-tab="pcart"><i class="fas fa-shopping-cart"></i> Savatcha</button>
+                <button class="ptab" data-tab="pwish"><i class="fas fa-heart"></i> Sevimlilar</button>
+                <button class="ptab" data-tab="porders"><i class="fas fa-receipt"></i> Buyurtmalar</button>
+            </div>
+            <div id="pcart" class="ptab-panel active"></div>
+            <div id="pwish" class="ptab-panel"></div>
+            <div id="porders" class="ptab-panel"></div>
+        </div>
+
+        <div class="main-wrap">
+
+            <!-- BOSH SAHIFA -->
+            <section id="homePage" class="page active">
+                <div class="hero-wrap">
+                    <div class="hero-slider" id="heroSlider">
+                        <div class="hero-slide active" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9)">
+                            <div class="hero-txt"><span class="hero-badge">🔥 Hafta aksiyasi</span>
+                                <h1>Yangi mevalar <em>30%</em> chegirma</h1>
+                                <p>Eng sara mevalar endi yanada arzonroq!</p><button class="hero-cta"
+                                    onclick="switchPage('products')">Xarid qilish <i
+                                        class="fas fa-arrow-right"></i></button>
+                            </div>
+                            <div class="hero-img"><i class="fas fa-apple-alt"></i></div>
+                        </div>
+                        <div class="hero-slide" style="background:linear-gradient(135deg,#e8f5e9,#a5d6a7)">
+                            <div class="hero-txt"><span class="hero-badge">🛒 Yangi kelgan</span>
+                                <h1>Organik sabzavotlar <em>25%</em> chegirma</h1>
+                                <p>Fermer xo'jaligidan to'g'ridan-to'g'ri dasturxoningizga!</p><button class="hero-cta"
+                                    onclick="switchPage('products')">Xarid qilish <i
+                                        class="fas fa-arrow-right"></i></button>
+                            </div>
+                            <div class="hero-img"><i class="fas fa-carrot"></i></div>
+                        </div>
+                        <div class="hero-slide" style="background:linear-gradient(135deg,#f1f8e9,#dcedc8)">
+                            <div class="hero-txt"><span class="hero-badge">🥤 Maxsus taklif</span>
+                                <h1>Ichimliklar <em>2+1</em> aksiyasi</h1>
+                                <p>2 ta ichimlik sotib oling, 3-si sovg'a!</p><button class="hero-cta"
+                                    onclick="switchPage('products')">Xarid qilish <i
+                                        class="fas fa-arrow-right"></i></button>
+                            </div>
+                            <div class="hero-img"><i class="fas fa-glass-cheers"></i></div>
+                        </div>
+                    </div>
+                    <button class="hero-arrow prev-arrow" id="heroPrev"><i class="fas fa-chevron-left"></i></button>
+                    <button class="hero-arrow next-arrow" id="heroNext"><i class="fas fa-chevron-right"></i></button>
+                    <div class="hero-dots" id="heroDots"></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-head">
+                        <h2><i class="fas fa-th-large"></i> Kategoriyalar</h2><button class="view-all-btn"
+                            onclick="switchPage('products')">Barchasi <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                    <div class="cats-grid" id="catsGrid"></div>
+                </div>
+
+                <div class="promo-row">
+                    <div class="promo-card promo-big">
+                        <div><span class="promo-tag">Chegirma</span>
+                            <h3>Yangi a'zolar uchun</h3>
+                            <h2>15% chegirma</h2>
+                            <p>Birinchi buyurtmangizga</p>
+                        </div>
+                    </div>
+                    <div class="promo-card">
+                        <div><span class="promo-tag">Bepul</span>
+                            <h3>Bepul yetkazish</h3>
+                            <p>50 000 so'mdan ortiq</p><i class="fas fa-truck promo-icon"></i>
+                        </div>
+                    </div>
+                    <div class="promo-card">
+                        <div><span class="promo-tag">Mavsumiy</span>
+                            <h3>Yangi mevalar</h3>
+                            <p>Eng sara mevalar sotuvda</p><i class="fas fa-apple-alt promo-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-head">
+                        <h2><i class="fas fa-star"></i> Tavsiya etilgan</h2>
+                        <div class="tabs-row">
+                            <button class="tab active" data-tab="all">Barchasi</button>
+                            <button class="tab" data-tab="new">Yangi</button>
+                            <button class="tab" data-tab="popular">Ommabop</button>
+                            <button class="tab" data-tab="sale">Chegirma</button>
+                        </div>
+                    </div>
+                    <div class="products-grid" id="homeGrid"></div>
+                    <div class="empty-state" id="homeEmpty" style="display:none"><i class="fas fa-box-open"></i>
+                        <p>Mahsulot topilmadi</p>
+                    </div>
+                    <div class="load-more-wrap"><button id="loadMoreBtn" class="load-more-btn" style="display:none"><i
+                                class="fas fa-sync-alt"></i> Yana yuklash</button></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-head">
+                        <h2><i class="fas fa-newspaper"></i> So'nggi yangiliklar</h2>
+                    </div>
+                    <div class="news-grid" id="newsGrid"></div>
+                </div>
+            </section>
+
+            <!-- MAHSULOTLAR -->
+            <section id="productsPage" class="page">
+                <div class="page-head">
+                    <h2><i class="fas fa-box"></i> Barcha mahsulotlar</h2>
+                    <div class="sort-wrap">
+                        <label>Saralash:</label>
+                        <select id="sortSelect">
+                            <option value="default">Standart</option>
+                            <option value="price-asc">Arzon → Qimmat</option>
+                            <option value="price-desc">Qimmat → Arzon</option>
+                            <option value="name-asc">A → Z</option>
+                            <option value="name-desc">Z → A</option>
+                        </select>
+                    </div>
+                </div>
+                <span id="prodCount" class="prod-count-badge">0 ta mahsulot</span>
+                <div class="products-grid" id="allGrid"></div>
+                <div class="empty-state" id="allEmpty" style="display:none"><i class="fas fa-box-open"></i>
+                    <p>Mahsulot topilmadi</p>
+                </div>
+            </section>
+
+            <!-- CHEGIRMALAR -->
+            <section id="discountsPage" class="page">
+                <div class="inner-page">
+                    <h1><i class="fas fa-percent"></i> Maxsus chegirmalar</h1>
+                    <div class="discounts-grid" id="discountsGrid"></div>
+                </div>
+            </section>
+
+            <!-- BIZ HAQIMIZDA -->
+            <section id="aboutPage" class="page">
+                <div class="inner-page">
+                    <div class="about-header">
+                        <h1><i class="fas fa-store"></i> Ogohiy Supermarket haqida</h1>
+                        <p>Sifatli mahsulotlar, hamyonbop narxlar</p>
+                    </div>
+                    <div class="about-body">
+                        <div class="about-text">
+                            <h3>Bizning hikoyamiz</h3>
+                            <p><strong>Ogohiy Supermarket</strong> – 2024 yildan beri Xorazm bozorida faoliyat yuritib
+                                kelayotgan zamonaviy supermarketlar tarmog'i.</p>
+                            <h3>Qadriyatlarimiz</h3>
+                            <ul class="val-list">
+                                <li><i class="fas fa-check-circle"></i> Sifat</li>
+                                <li><i class="fas fa-check-circle"></i> Ishonchlilik</li>
+                                <li><i class="fas fa-check-circle"></i> Mijozlarga e'tibor</li>
+                            </ul>
+                        </div>
+                        <div class="about-stats">
+                            <div class="astat">
+                                <h3>10 000+</h3>
+                                <p>Mamnun mijozlar</p>
+                            </div>
+                            <div class="astat">
+                                <h3>500+</h3>
+                                <p>Mahsulot turlari</p>
+                            </div>
+                            <div class="astat">
+                                <h3>5</h3>
+                                <p>Filiallar</p>
+                            </div>
+                            <div class="astat">
+                                <h3>24/7</h3>
+                                <p>Qo'llab-quvvatlash</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BOG'LANISH -->
+            <section id="contactPage" class="page">
+                <div class="inner-page">
+                    <h1><i class="fas fa-address-card"></i> Biz bilan bog'lanish</h1>
+                    <div class="contact-grid">
+                        <div class="contact-card"><i class="fas fa-phone-alt"></i>
+                            <h4>Telefon</h4>
+                            <p>+998 91 424 33 31</p>
+                        </div>
+                        <div class="contact-card"><i class="fab fa-yandex"></i>
+                            <h4>Yandex</h4>
+                            <p>Sherin</p>
+                        </div>
+                        <div class="contact-card"><i class="fas fa-map-marker-alt"></i>
+                            <h4>Manzil</h4>
+                            <p>Xorazm, Xiva, Buyuk Yo'l Ko'chasi, 87-uy</p>
+                        </div>
+                        <div class="contact-card"><i class="fas fa-clock"></i>
+                            <h4>Ish vaqti</h4>
+                            <p>24/7 Doim Ochiq</p>
+                        </div>
+                    </div>
+                    <div class="social-wrap">
+                        <h4>Ijtimoiy tarmoqlarda</h4>
+                        <div class="socials">
+                            <a href="https://t.me/OGOHIYMARKET" target="_blank"><i class="fab fa-telegram"></i></a>
+                            <a href="https://www.instagram.com/ogohiy_super_market" target="_blank"><i
+                                    class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- ====================================================
+     ADMIN INTERFEYSI
+===================================================== -->
+    <div id="adminApp" class="admin-app" style="display:none">
+
+        <!-- TOPBAR -->
+        <div class="adm-topbar">
+            <div class="adm-topbar-left">
+                <button class="adm-burger" id="adminBurger"><i class="fas fa-bars"></i></button>
+                <div class="adm-brand">
+                    <div class="adm-brand-logo"><i class="fas fa-shield-alt"></i></div>
+                    <div class="adm-brand-text">
+                        <span>Ogohiy</span>
+                        <small>Admin Panel</small>
+                    </div>
+                </div>
+            </div>
+            <div class="adm-topbar-right">
+                <div class="adm-user-chip">
+                    <div class="adm-user-ava">A</div>
+                    <div class="adm-user-info">
+                        <span>Administrator</span>
+                        <small>Super Admin</small>
+                    </div>
+                </div>
+                <button class="adm-logout-btn" id="adminLogoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Chiqish
+                </button>
+            </div>
+        </div>
+
+        <div class="adm-layout">
+
+            <!-- SIDEBAR -->
+            <aside class="adm-sidebar" id="adminSidebar">
+                <div class="adm-sidebar-scroll">
+
+                    <div class="adm-nav-group">
+                        <p class="adm-nav-label">Asosiy</p>
+                        <button class="adm-nav-btn active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i><span>Boshqaruv</span>
+                        </button>
+                    </div>
+
+                    <div class="adm-nav-group">
+                        <p class="adm-nav-label">Kontent</p>
+                        <button class="adm-nav-btn" data-section="products">
+                            <i class="fas fa-box"></i><span>Mahsulotlar</span>
+                        </button>
+                        <button class="adm-nav-btn" data-section="discounts">
+                            <i class="fas fa-percent"></i><span>Chegirmalar</span>
+                        </button>
+                        <button class="adm-nav-btn" data-section="news">
+                            <i class="fas fa-newspaper"></i><span>Yangiliklar</span>
+                        </button>
+                    </div>
+
+                    <div class="adm-nav-group">
+                        <p class="adm-nav-label">Foydalanuvchilar</p>
+                        <button class="adm-nav-btn" data-section="users">
+                            <i class="fas fa-users"></i><span>Foydalanuvchilar</span>
+                        </button>
+                        <button class="adm-nav-btn" data-section="orders">
+                            <i class="fas fa-receipt"></i><span>Buyurtmalar</span>
+                        </button>
+                    </div>
+
+                </div>
+            </aside>
+            <div class="adm-sidebar-overlay" id="adminSidebarOverlay"></div>
+
+            <!-- MAIN -->
+            <main class="adm-main">
+
+                <!-- DASHBOARD -->
+                <div id="sec-dashboard" class="adm-section active">
+                    <div class="adm-page-head">
+                        <div>
+                            <h1>Boshqaruv paneli</h1>
+                            <p>Barcha statistika bir joyda</p>
+                        </div>
+                    </div>
+                    <div class="adm-stats-grid">
+                        <div class="adm-stat adm-stat-green">
+                            <div class="adm-stat-left">
+                                <div class="adm-stat-icon"><i class="fas fa-box"></i></div>
+                            </div>
+                            <div class="adm-stat-right">
+                                <h3 id="ds-products">0</h3>
+                                <p>Mahsulotlar</p>
+                                <span class="adm-stat-badge adm-badge-green"><i class="fas fa-arrow-up"></i> Faol</span>
+                            </div>
+                        </div>
+                        <div class="adm-stat adm-stat-blue">
+                            <div class="adm-stat-left">
+                                <div class="adm-stat-icon"><i class="fas fa-users"></i></div>
+                            </div>
+                            <div class="adm-stat-right">
+                                <h3 id="ds-users">0</h3>
+                                <p>Foydalanuvchilar</p>
+                                <span class="adm-stat-badge adm-badge-blue"><i class="fas fa-arrow-up"></i>
+                                    O'sish</span>
+                            </div>
+                        </div>
+                        <div class="adm-stat adm-stat-orange">
+                            <div class="adm-stat-left">
+                                <div class="adm-stat-icon"><i class="fas fa-receipt"></i></div>
+                            </div>
+                            <div class="adm-stat-right">
+                                <h3 id="ds-orders">0</h3>
+                                <p>Buyurtmalar</p>
+                                <span class="adm-stat-badge adm-badge-orange"><i class="fas fa-clock"></i>
+                                    Kutilmoqda</span>
+                            </div>
+                        </div>
+                        <div class="adm-stat adm-stat-purple">
+                            <div class="adm-stat-left">
+                                <div class="adm-stat-icon"><i class="fas fa-percent"></i></div>
+                            </div>
+                            <div class="adm-stat-right">
+                                <h3 id="ds-discounts">0</h3>
+                                <p>Chegirmalar</p>
+                                <span class="adm-stat-badge adm-badge-purple"><i class="fas fa-tag"></i> Faol</span>
+                            </div>
+                        </div>
+                        <div class="adm-stat adm-stat-teal">
+                            <div class="adm-stat-left">
+                                <div class="adm-stat-icon"><i class="fas fa-newspaper"></i></div>
+                            </div>
+                            <div class="adm-stat-right">
+                                <h3 id="ds-news">0</h3>
+                                <p>Yangiliklar</p>
+                                <span class="adm-stat-badge adm-badge-teal"><i class="fas fa-check"></i> Chop
+                                    etilgan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="adm-dash-grid">
+                        <div class="adm-dash-card">
+                            <div class="adm-dash-card-head">
+                                <h3><i class="fas fa-receipt"></i> So'nggi buyurtmalar</h3>
+                                <button class="adm-see-all" onclick="showAdminSection('orders')">Barchasi <i
+                                        class="fas fa-arrow-right"></i></button>
+                            </div>
+                            <div id="recentOrders"></div>
+                        </div>
+                        <div class="adm-dash-card">
+                            <div class="adm-dash-card-head">
+                                <h3><i class="fas fa-user-plus"></i> Yangi foydalanuvchilar</h3>
+                                <button class="adm-see-all" onclick="showAdminSection('users')">Barchasi <i
+                                        class="fas fa-arrow-right"></i></button>
+                            </div>
+                            <div id="recentUsers"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAHSULOTLAR -->
+                <div id="sec-products" class="adm-section">
+                    <div class="adm-page-head">
+                        <div>
+                            <h1>Mahsulotlar</h1>
+                            <p>Mahsulot qo'shish, tahrirlash va o'chirish</p>
+                        </div>
+                    </div>
+                    <div class="adm-form-card">
+                        <div class="adm-form-title" id="prodFormTitle">
+                            <i class="fas fa-plus-circle"></i> Yangi mahsulot qo'shish
+                        </div>
+                        <input type="hidden" id="editProdId">
+                        <div class="aform-grid">
+                            <div class="aform-col">
+                                <div class="aform-group"><label>Mahsulot nomi</label><input type="text" id="aProdName"
+                                        class="ainput" placeholder="Masalan: Olma"></div>
+                                <div class="aform-group"><label>Narxi (so'm)</label><input type="number" id="aProdPrice"
+                                        class="ainput" placeholder="15000"></div>
+                                <div class="aform-group"><label>Kategoriya</label>
+                                    <select id="aProdCat" class="ainput">
+                                        <option value="mevalar">🍎 Mevalar</option>
+                                        <option value="sabzavotlar">🥕 Sabzavotlar</option>
+                                        <option value="ichimliklar">🥤 Ichimliklar</option>
+                                        <option value="gazaklar">🍪 Shirinliklar</option>
+                                        <option value="sut">🥛 Sut mahsulotlari</option>
+                                        <option value="muzqaymoq">🍦 Muzqaymoq</option>
+                                        <option value="go'sht">🥩 Go'sht</option>
+                                        <option value="non">🍞 Non</option>
+                                        <option value="muzlatilgan">❄️ Muzlatilgan</option>
+                                        <option value="uyni">🏠 Uy-ro'zg'or</option>
+                                    </select>
+                                </div>
+                                <div class="aform-group"><label>Tavsif</label><textarea id="aProdDesc" class="ainput"
+                                        rows="3" placeholder="Mahsulot haqida..."></textarea></div>
+                            </div>
+                            <div class="aform-col">
+                                <div class="aform-group"><label>Ikonka tanlang</label>
+                                    <div class="icon-selector" id="iconSelector"></div><input type="hidden"
+                                        id="aProdIcon" value="fa-box">
+                                </div>
+                                <div class="aform-group"><label>Chegirma narxi (ixtiyoriy)</label><input type="number"
+                                        id="aProdDiscount" class="ainput" placeholder="12000"></div>
+                                <div class="aform-group"><label>Ombor miqdori</label><input type="number"
+                                        id="aProdStock" class="ainput" value="100"></div>
+                                <div class="aform-group"><label>Belgilar</label>
+                                    <div class="checkbox-group">
+                                        <label class="cb-label"><input type="checkbox"
+                                                id="aProdIsNew"><span>Yangi</span></label>
+                                        <label class="cb-label"><input type="checkbox"
+                                                id="aProdIsSale"><span>Chegirma</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="adm-form-actions">
+                            <button id="saveProdBtn" class="save-btn"><i class="fas fa-save"></i> Saqlash</button>
+                            <button id="cancelProdBtn" class="cancel-btn"><i class="fas fa-times"></i> Bekor
+                                qilish</button>
+                        </div>
+                    </div>
+                    <div class="adm-table-card">
+                        <div class="adm-table-head">
+                            <h3><i class="fas fa-list"></i> Barcha mahsulotlar <span id="prodTotalCount"
+                                    class="adm-count-badge">0</span></h3>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ikonka</th>
+                                        <th>Nomi</th>
+                                        <th>Narxi</th>
+                                        <th>Kategoriya</th>
+                                        <th>Holat</th>
+                                        <th>Harakatlar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prodTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHEGIRMALAR -->
+                <div id="sec-discounts" class="adm-section">
+                    <div class="adm-page-head">
+                        <div>
+                            <h1>Chegirmalar</h1>
+                            <p>Chegirma qo'shish, tahrirlash va o'chirish</p>
+                        </div>
+                    </div>
+                    <div class="adm-form-card">
+                        <div class="adm-form-title" id="discFormTitle"><i class="fas fa-plus-circle"></i> Yangi chegirma
+                            qo'shish</div>
+                        <input type="hidden" id="editDiscId">
+                        <div class="aform-grid">
+                            <div class="aform-col">
+                                <div class="aform-group"><label>Chegirma nomi</label><input type="text" id="aDiscName"
+                                        class="ainput" placeholder="Hafta aksiyasi"></div>
+                                <div class="aform-group"><label>Foiz (%)</label><input type="number" id="aDiscPercent"
+                                        class="ainput" placeholder="20"></div>
+                                <div class="aform-group"><label>Tavsif</label><textarea id="aDiscDesc" class="ainput"
+                                        rows="2"></textarea></div>
+                            </div>
+                            <div class="aform-col">
+                                <div class="aform-group"><label>Muddat</label><input type="date" id="aDiscDate"
+                                        class="ainput"></div>
+                                <div class="aform-group"><label>Rang</label>
+                                    <select id="aDiscColor" class="ainput">
+                                        <option value="#e53935">🔴 Qizil</option>
+                                        <option value="#ff6f00">🟠 To'q sariq</option>
+                                        <option value="#2e7d32">🟢 Yashil</option>
+                                        <option value="#1e88e5">🔵 Ko'k</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="adm-form-actions">
+                            <button id="saveDiscBtn" class="save-btn"><i class="fas fa-save"></i> Saqlash</button>
+                            <button id="cancelDiscBtn" class="cancel-btn"><i class="fas fa-times"></i> Bekor
+                                qilish</button>
+                        </div>
+                    </div>
+                    <div class="adm-table-card">
+                        <div class="adm-table-head">
+                            <h3><i class="fas fa-list"></i> Barcha chegirmalar</h3>
+                        </div>
+                        <div id="discList" class="adm-cards-grid"></div>
+                    </div>
+                </div>
+
+                <!-- YANGILIKLAR -->
+                <div id="sec-news" class="adm-section">
+                    <div class="adm-page-head">
+                        <div>
+                            <h1>Yangiliklar</h1>
+                            <p>Yangilik qo'shish, tahrirlash va o'chirish</p>
+                        </div>
+                    </div>
+                    <div class="adm-form-card">
+                        <div class="adm-form-title" id="newsFormTitle"><i class="fas fa-plus-circle"></i> Yangi yangilik
+                            qo'shish</div>
+                        <input type="hidden" id="editNewsId">
+                        <div class="aform-group"><label>Sarlavha</label><input type="text" id="aNewsTitle"
+                                class="ainput" placeholder="Yangilik sarlavhasi"></div>
+                        <div class="aform-group"><label>Matn</label><textarea id="aNewsContent" class="ainput" rows="3"
+                                placeholder="Yangilik matni..."></textarea></div>
+                        <div class="aform-group"><label>Kategoriya</label>
+                            <select id="aNewsCat" class="ainput">
+                                <option value="Aksiya">Aksiya</option>
+                                <option value="Yangilik">Yangilik</option>
+                                <option value="Maslahat">Maslahat</option>
+                            </select>
+                        </div>
+                        <div class="adm-form-actions">
+                            <button id="saveNewsBtn" class="save-btn"><i class="fas fa-save"></i> Saqlash</button>
+                            <button id="cancelNewsBtn" class="cancel-btn"><i class="fas fa-times"></i> Bekor
+                                qilish</button>
+                        </div>
+                    </div>
+                    <div class="adm-table-card">
+                        <div class="adm-table-head">
+                            <h3><i class="fas fa-list"></i> Barcha yangiliklar</h3>
+                        </div>
+                        <div id="newsList" class="adm-cards-grid"></div>
+                    </div>
+                </div>
+
+                <!-- FOYDALANUVCHILAR -->
+                <div id="sec-users" class="adm-section">
+                    <div class="adm-page-head">
+                        <div>
+                            <h1>Foydalanuvchilar</h1>
+                            <p>Ro'yxatdan o'tgan foydalanuvchilar va ularning ma'lumotlari</p>
+                        </div>
+                    </div>
+                    <!-- Edit user modal -->
+                    <div class="edit-user-modal" id="editUserModal" style="display:none">
+                        <div class="eum-box">
+                            <div class="eum-head">
+                                <h3><i class="fas fa-user-edit"></i> Foydalanuvchini tahrirlash</h3>
+                                <button id="closeEditUser"><i class="fas fa-times"></i></button>
+                            </div>
+                            <input type="hidden" id="editUserId">
+                            <div class="aform-group"><label>Ism</label><input type="text" id="editUserName"
+                                    class="ainput" placeholder="Ism"></div>
+                            <div class="aform-group"><label>Login</label><input type="text" id="editUserLogin"
+                                    class="ainput" readonly style="opacity:.6"></div>
+                            <div class="aform-group"><label>Yangi parol (ixtiyoriy)</label><input type="password"
+                                    id="editUserPass" class="ainput" placeholder="Bo'sh qoldiring — o'zgarmaydi"></div>
+                            <div class="adm-form-actions">
+                                <button id="saveUserBtn" class="save-btn"><i class="fas fa-save"></i> Saqlash</button>
+                                <button id="cancelUserBtn" class="cancel-btn"><i class="fas fa-times"></i>
+                                    Yopish</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="usersGrid" class="users-admin-grid"></div>
+                </div>
+
+                <!-- BUYURTMALAR -->
+                <div id="sec-orders" class="adm-section">
+                    <div class="adm-page-head">
+                        <div>
+                            <h1>Buyurtmalar</h1>
+                            <p>Barcha foydalanuvchilar buyurtmalari</p>
+                        </div>
+                    </div>
+                    <div id="allOrdersList"></div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
